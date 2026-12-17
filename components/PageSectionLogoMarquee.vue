@@ -214,7 +214,7 @@ onBeforeUnmount(() => {
 
 @media (min-width: 1000px) {
   .logo-draggable-marquee {
-    --card-width: 20vw;
+    --card-width: clamp(180px, 20vw, 380px);
   }
 }
 

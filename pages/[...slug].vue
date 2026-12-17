@@ -122,6 +122,7 @@ const { data: page, pending, error } = useAsyncData(
         title,
         featuredProjectsTitle,
         newsTitle,
+        newsItemsSource,
         sectionType,
         newsItems[] {
           _key,

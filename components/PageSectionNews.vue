@@ -34,10 +34,70 @@ const props = defineProps({
   },
 })
 
-const newsItems = computed(() =>
+const isManual = computed(() => props.section?.newsItemsSource === 'manual')
+
+const manualNewsItems = computed(() =>
   (props.section?.newsItems || [])
     .map((item) => item?.newsPost)
     .filter(Boolean),
+)
+
+const newsProjection = `{
+  _id,
+  content,
+  featuredImage {
+    asset-> {
+      url,
+      metadata {
+        dimensions {
+          width,
+          height
+        }
+      }
+    }
+  }
+}`
+
+const { data: automaticNewsItems } = useAsyncData(
+  () => `news-section-${props.section?._id || 'default'}`,
+  async () => {
+    if (isManual.value) return []
+
+    const query = `*[_type == "news"] | order(orderRank) ${newsProjection}`
+
+    try {
+      if (import.meta.server) {
+        const config = useRuntimeConfig()
+        const projectId = config.public.sanity?.projectId || 'go8920y3'
+        const dataset = config.public.sanity?.dataset || 'production'
+        const result = await $fetch(
+          `https://${projectId}.apicdn.sanity.io/v2021-10-21/data/query/${dataset}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ query }),
+          },
+        )
+        return result?.result || []
+      }
+
+      const result = await $fetch('/api/sanity/query', {
+        method: 'POST',
+        body: { query },
+      })
+      return result?.result || []
+    } catch (err) {
+      console.error('[News] Error fetching:', err)
+      return []
+    }
+  },
+  {
+    watch: [isManual],
+  },
+)
+
+const newsItems = computed(() =>
+  isManual.value ? manualNewsItems.value : (automaticNewsItems.value || []),
 )
 </script>
 
