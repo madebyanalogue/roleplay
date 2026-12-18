@@ -212,6 +212,27 @@ onBeforeUnmount(() => {
   contain: layout paint;
 }
 
+.logo-draggable-marquee::before,
+.logo-draggable-marquee::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: clamp(32px, 8vw, 120px);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.logo-draggable-marquee::before {
+  left: 20px;
+  background: linear-gradient(to right, var(--background-color) 0%, transparent 100%);
+}
+
+.logo-draggable-marquee::after {
+  right: 20px;
+  background: linear-gradient(to left, var(--background-color) 0%, transparent 100%);
+}
+
 @media (min-width: 1000px) {
   .logo-draggable-marquee {
     --card-width: clamp(180px, 20vw, 380px);
@@ -235,8 +256,8 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   flex: none;
-  gap: var(--gutter);
-  padding-right: var(--gutter);
+  gap: 0;
+  padding-right: 0;
 }
 
 .logo-draggable-marquee__list--clone {
@@ -248,7 +269,7 @@ onBeforeUnmount(() => {
   width: var(--card-width);
   min-width: var(--card-width);
   max-width: var(--card-width);
-  aspect-ratio: 3 / 1;
+  aspect-ratio: 2 / 1;
   display: block;
   user-select: none;
   -webkit-user-drag: none;
